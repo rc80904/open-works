@@ -8,7 +8,6 @@
 | --- | --- |
 | [Lexora](Lexora) | 本地词库、词族图谱、FSRS 复习和局域网手机访问 |
 | [IELTS Reader](ielts-reader) | 阅读个人 PDF、标词、导出 JSON 到 Lexora |
-| [Reat 成绩手账](Scorebook) | 在浏览器本地登记成绩、对照换算表、查看趋势并备份 |
 
 ## Windows 与音频
 
