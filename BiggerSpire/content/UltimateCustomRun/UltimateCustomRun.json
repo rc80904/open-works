@@ -1,0 +1,12 @@
+{
+  "id": "UltimateCustomRun",
+  "name": "更大的尖塔",
+  "author": "vertopolkaLF",
+  "description": "在标准模式的角色选择界面选择默认 3 幕、长 6 幕或史诗 9 幕。加长路线轮换地图、首领与重访地图的精英，在地图上显示当前幕数。进阶 10 的加长路线从第三幕起每幕都有双首领。",
+  "version": "2.0.8",
+  "has_pck": false,
+  "has_dll": true,
+  "min_game_version": "0.114.0",
+  "dependencies": [],
+  "affects_gameplay": true
+}

@@ -1,0 +1,2 @@
+# Example only. Uncomment a process name to hide its tray icon.
+# example.exe

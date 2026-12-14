@@ -1,0 +1,16 @@
+{
+  "schema": "lexora",
+  "schema_version": 1,
+  "words": [
+    {
+      "word": "predict",
+      "normalized": "predict",
+      "status": "again",
+      "kind": "word",
+      "fields": {"definitions": [{"pos": "v.", "zh": "预测", "en": "to say what is expected to happen", "source": "交换格式示例"}]},
+      "forms": [{"form": "predict", "base": "", "provenance": "交换格式示例"}],
+      "sources": [{"name": "交换格式示例", "original": "predict"}],
+      "tags": ["阅读"]
+    }
+  ]
+}

@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>STS2 卡图精选与合并工具</title>
+  <style>
+    :root {
+      --bg: #0f1218;
+      --panel: #171c26;
+      --panel-2: #1e2533;
+      --border: #2c3548;
+      --text: #e6ebf5;
+      --muted: #8f9bb3;
+      --gold: #f0b95b;
+      --gold-dim: rgba(240, 185, 91, 0.16);
+      --blue: #5aa9ff;
+      --green: #4cd495;
+      --warn: #ffb454;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 18, 24, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--gold);
+      letter-spacing: 0.3px;
+    }
+    .stats {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .stats b { color: var(--text); }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, select, input[type="text"] {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      outline: none;
+    }
+    button {
+      cursor: pointer;
+      transition: 0.15s ease;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    button:hover { border-color: #4f5f7f; background: #262f40; }
+    button.primary {
+      background: linear-gradient(135deg, #d49635, #f0b95b);
+      color: #16120b;
+      border-color: #f0b95b;
+      font-weight: 700;
+    }
+    button.primary:hover { filter: brightness(1.06); }
+    button.success {
+      background: rgba(76, 212, 149, 0.16);
+      border-color: var(--green);
+      color: var(--green);
+    }
+    button.success:hover { background: rgba(76, 212, 149, 0.26); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .pools-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .pool-tab {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pool-tab.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .pool-tab .cnt {
+      font-size: 11px;
+      opacity: 0.85;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .chk input { accent-color: var(--gold); cursor: pointer; }
+    input[type="text"] { min-width: 210px; font-size: 13px; }
+    select { font-size: 13px; max-width: 280px; }
+
+    .notice {
+      margin: 12px 20px 0;
+      padding: 9px 14px;
+      border-radius: 8px;
+      background: rgba(255, 180, 84, 0.1);
+      border: 1px solid rgba(255, 180, 84, 0.35);
+      color: #ffd599;
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    main {
+      padding: 16px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card-row {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .card-title .zh { font-size: 16px; font-weight: 700; color: #fff; }
+    .card-title .id { font-size: 12px; color: var(--muted); font-family: Consolas, monospace; }
+    .badge {
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.mod {
+      background: var(--gold-dim);
+      border-color: rgba(240, 185, 91, 0.55);
+      color: var(--gold);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+      gap: 10px;
+    }
+    .opt {
+      position: relative;
+      background: var(--panel-2);
+      border: 2px solid transparent;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .opt:hover {
+      transform: translateY(-2px);
+      border-color: #4d5d7a;
+    }
+    .opt.selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(240, 185, 91, 0.35);
+    }
+    .opt-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #0b0e14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .opt-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .opt-check {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: var(--gold);
+      color: #16120b;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      display: none;
+    }
+    .opt.selected .opt-check { display: block; }
+    .opt-zoom {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(12, 15, 22, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+    .opt:hover .opt-zoom { opacity: 1; }
+    .opt-label {
+      padding: 6px 8px;
+      font-size: 11.5px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-top: 1px solid var(--border);
+    }
+    .opt.selected .opt-label { color: var(--gold); font-weight: 600; }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px 0;
+    }
+    .pager span { font-size: 13px; color: var(--muted); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(7, 9, 13, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 1120px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .compare-item {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--panel-2);
+      cursor: pointer;
+    }
+    .compare-item.selected { border-color: var(--gold); }
+    .compare-item img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: contain;
+      background: #0a0c10;
+      display: block;
+    }
+    .compare-item .cap {
+      padding: 8px 10px;
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .result-box {
+      background: #0d1118;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #cde3ff;
+    }
+    .loading-mask {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <h1>STS2 卡图精选与合并工具</h1>
+        <div class="stats" id="statsBar">正在加载目录...</div>
+      </div>
+      <div class="actions">
+        <button id="btnRefresh" title="重新扫描硬盘上的全部卡图包">重新扫描</button>
+        <button id="btnExport" class="success">导出选择列表 (JSON)</button>
+        <button id="btnBuild" class="primary">一键合并打包 Mod</button>
+      </div>
+    </div>
+    <div class="pools-bar" id="poolsBar"></div>
+  </header>
+
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <input type="text" id="searchInput" placeholder="搜索卡牌中文名或英文 ID..." />
+      <label class="chk">
+        <input type="checkbox" id="chkOnlyWithMods" checked />
+        仅显示有美化图的卡
+      </label>
+      <label class="chk">
+        <input type="checkbox" id="chkMultiOnly" />
+        仅显示有 2+ 美化包的卡
+      </label>
+      <label class="chk">
+        <input type="checkbox" id="chkOnlySelectedMod" />
+        仅看已选非原版
+      </label>
+    </div>
+    <div class="toolbar-group">
+      <select id="batchProviderSelect"></select>
+      <button id="btnBatchApply">批量应用到当前职业</button>
+      <button id="btnResetSc">恢复 SkinChanger 默认</button>
+    </div>
+  </div>
+
+  <div id="encryptedNotice" class="notice" style="display:none;"></div>
+
+  <main id="cardList">
+    <div class="loading-mask">正在扫描游戏主包与已安装卡图 Mod，请稍候...</div>
+  </main>
+
+  <div class="pager" id="pagerBar"></div>
+
+  <!-- 大图对比弹窗 -->
+  <div class="modal-backdrop" id="compareModal">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="compareTitle">卡牌对比</strong>
+        <button id="btnCloseCompare">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="compare-grid" id="compareGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导出 / 打包结果弹窗 -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal" style="max-width: 680px;">
+      <div class="modal-head">
+        <strong id="resultTitle">操作结果</strong>
+        <button id="btnCloseResult">关闭</button>
+      </div>
+      <div class="modal-body" id="resultBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const PAGE_SIZE = 24;
+    let catalog = null;
+    let selections = {}; // card_id -> provider_id
+    let activePool = "all";
+    let currentPage = 1;
+
+    function imgUrl(opt) {
+      return `/api/image?pck_id=${encodeURIComponent(opt.pck_id)}&ctex=${encodeURIComponent(opt.source_ctex_path)}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateStats() {
+      if (!catalog) return;
+      const total = catalog.cards.length;
+      let moddedCount = 0;
+      const usedProviders = new Set();
+      for (const c of catalog.cards) {
+        const pid = selections[c.card_id] || "vanilla";
+        if (pid !== "vanilla") {
+          moddedCount++;
+          usedProviders.add(pid);
+        }
+      }
+      document.getElementById("statsBar").innerHTML =
+        `总卡牌 <b>${total}</b> 张 · 已选美化 <b>${moddedCount}</b> 张 · 涉及卡图包 <b>${usedProviders.size}</b> 个 / 共 ${catalog.providers.length - 1} 个美化包`;
+    }
+
+    function renderPools() {
+      const bar = document.getElementById("poolsBar");
+      const allMods = catalog.cards.filter(c => c.options.length > 1).length;
+      let html = `<div class="pool-tab ${activePool === "all" ? "active" : ""}" data-pool="all">全部 <span class="cnt">${allMods}/${catalog.cards.length}</span></div>`;
+      for (const p of catalog.pools) {
+        html += `<div class="pool-tab ${activePool === p.pool ? "active" : ""}" data-pool="${p.pool}">${escapeHtml(p.label)} <span class="cnt">${p.with_mods}/${p.total}</span></div>`;
+      }
+      bar.innerHTML = html;
+      bar.querySelectorAll(".pool-tab").forEach(el => {
+        el.onclick = () => {
+          activePool = el.dataset.pool;
+          currentPage = 1;
+          renderPools();
+          renderCards();
+        };
+      });
+    }
+
+    function renderBatchProviders() {
+      const sel = document.getElementById("batchProviderSelect");
+      sel.innerHTML = catalog.providers.map(p =>
+        `<option value="${escapeHtml(p.provider_id)}">${escapeHtml(p.name)} (${p.matched_count}张)</option>`
+      ).join("");
+    }
+
+    function getFilteredCards() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const onlyMods = document.getElementById("chkOnlyWithMods").checked;
+      const multiOnly = document.getElementById("chkMultiOnly").checked;
+      const onlySelMod = document.getElementById("chkOnlySelectedMod").checked;
+
+      return catalog.cards.filter(c => {
+        if (activePool !== "all" && c.pool !== activePool) return false;
+        if (onlyMods && c.options.length <= 1) return false;
+        if (multiOnly && c.options.length <= 2) return false;
+        if (onlySelMod && (selections[c.card_id] || "vanilla") === "vanilla") return false;
+        if (q) {
+          const hay = `${c.title_zh} ${c.snake_name} ${c.card_id}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function selectOption(cardId, providerId) {
+      selections[cardId] = providerId;
+      updateStats();
+      const row = document.querySelector(`.card-row[data-card-id="${CSS.escape(cardId)}"]`);
+      if (row) {
+        row.querySelectorAll(".opt").forEach(el => {
+          el.classList.toggle("selected", el.dataset.pid === providerId);
+        });
+        const card = catalog.cards.find(x => x.card_id === cardId);
+        const opt = card.options.find(x => x.provider_id === providerId);
+        const badge = row.querySelector(".sel-badge");
+        if (badge && opt) {
+          badge.textContent = "当前: " + opt.provider_name;
+          badge.classList.toggle("mod", providerId !== "vanilla");
+        }
+      }
+    }
+
+    function openCompareModal(cardId) {
+      const card = catalog.cards.find(x => x.card_id === cardId);
+      if (!card) return;
+      document.getElementById("compareTitle").textContent = `${card.title_zh} (${card.card_id})`;
+      const cur = selections[cardId] || "vanilla";
+      const grid = document.getElementById("compareGrid");
+      grid.innerHTML = card.options.map(opt => `
+        <div class="compare-item ${opt.provider_id === cur ? "selected" : ""}" data-pid="${escapeHtml(opt.provider_id)}">
+          <img src="${imgUrl(opt)}" alt="${escapeHtml(opt.provider_name)}" />
+          <div class="cap">
+            <span>${escapeHtml(opt.provider_name)}</span>
+            <strong>${opt.provider_id === cur ? "已选中" : "点击选择"}</strong>
+          </div>
+        </div>
+      `).join("");
+      grid.querySelectorAll(".compare-item").forEach(el => {
+        el.onclick = () => {
+          selectOption(cardId, el.dataset.pid);
+          openCompareModal(cardId);
+        };
+      });
+      document.getElementById("compareModal").classList.add("open");
+    }
+
+    function renderCards() {
+      const filtered = getFilteredCards();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const slice = filtered.slice(start, start + PAGE_SIZE);
+
+      const container = document.getElementById("cardList");
+      if (!slice.length) {
+        container.innerHTML = `<div class="loading-mask">当前筛选条件下没有匹配的卡牌。</div>`;
+      } else {
+        container.innerHTML = slice.map(card => {
+          const cur = selections[card.card_id] || "vanilla";
+          const curOpt = card.options.find(o => o.provider_id === cur) || card.options[0];
+          return `
+            <section class="card-row" data-card-id="${escapeHtml(card.card_id)}">
+              <div class="card-head">
+                <div class="card-title">
+                  <span class="zh">${escapeHtml(card.title_zh)}</span>
+                  <span class="id">${escapeHtml(card.card_id)}</span>
+                  <span class="badge">${escapeHtml(card.pool_label)}</span>
+                </div>
+                <span class="badge sel-badge ${cur !== "vanilla" ? "mod" : ""}">当前: ${escapeHtml(curOpt.provider_name)}</span>
+              </div>
+              <div class="options-grid">
+                ${card.options.map(opt => `
+                  <div class="opt ${opt.provider_id === cur ? "selected" : ""}" data-pid="${escapeHtml(opt.provider_id)}">
+                    <div class="opt-img-wrap">
+                      <img src="${imgUrl(opt)}" loading="lazy" alt="${escapeHtml(opt.provider_name)}" />
+                      <span class="opt-check">已选</span>
+                      <button type="button" class="opt-zoom" data-zoom="${escapeHtml(card.card_id)}">对比大图</button>
+                    </div>
+                    <div class="opt-label" title="${escapeHtml(opt.provider_name)}">${escapeHtml(opt.provider_name)}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </section>
+          `;
+        }).join("");
+
+        container.querySelectorAll(".card-row").forEach(row => {
+          const cid = row.dataset.cardId;
+          row.querySelectorAll(".opt").forEach(optEl => {
+            optEl.onclick = (e) => {
+              if (e.target.closest(".opt-zoom")) {
+                e.stopPropagation();
+                openCompareModal(cid);
+                return;
+              }
+              selectOption(cid, optEl.dataset.pid);
+            };
+          });
+        });
+      }
+
+      const pager = document.getElementById("pagerBar");
+      pager.innerHTML = `
+        <button ${currentPage <= 1 ? "disabled" : ""} id="pgPrev">上一页</button>
+        <span>第 ${currentPage} / ${totalPages} 页（共 ${filtered.length} 张卡）</span>
+        <button ${currentPage >= totalPages ? "disabled" : ""} id="pgNext">下一页</button>
+      `;
+      const prev = document.getElementById("pgPrev");
+      const next = document.getElementById("pgNext");
+      if (prev) prev.onclick = () => { currentPage--; renderCards(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+      if (next) next.onclick = () => { currentPage++; renderCards(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+    }
+
+    async function loadCatalog(refresh = false) {
+      document.getElementById("cardList").innerHTML = `<div class="loading-mask">正在扫描游戏主包与已安装卡图 Mod，请稍候...</div>`;
+      const res = await fetch(`/api/catalog${refresh ? "?refresh=1" : ""}`);
+      catalog = await res.json();
+
+      selections = {};
+      const saved = catalog.saved_selections || {};
+      for (const c of catalog.cards) {
+        const valid = new Set(c.options.map(o => o.provider_id));
+        if (saved[c.card_id] && valid.has(saved[c.card_id])) {
+          selections[c.card_id] = saved[c.card_id];
+        } else if (valid.has(c.default_provider_id)) {
+          selections[c.card_id] = c.default_provider_id;
+        } else {
+          selections[c.card_id] = "vanilla";
+        }
+      }
+
+      const enc = catalog.encrypted_skipped || [];
+      const notice = document.getElementById("encryptedNotice");
+      if (enc.length) {
+        notice.style.display = "flex";
+        notice.innerHTML = `<span>提示：检测到 ${enc.length} 个加密打包的 Mod（${enc.map(e => escapeHtml(e.name)).join("、")}），无法在外部静态解图，未列入候选列表。</span><button type="button" onclick="this.parentElement.style.display='none'">知道了</button>`;
+      } else {
+        notice.style.display = "none";
+      }
+
+      updateStats();
+      renderPools();
+      renderBatchProviders();
+      renderCards();
+    }
+
+    function showResultModal(title, html) {
+      document.getElementById("resultTitle").textContent = title;
+      document.getElementById("resultBody").innerHTML = html;
+      document.getElementById("resultModal").classList.add("open");
+    }
+
+    document.getElementById("btnRefresh").onclick = () => loadCatalog(true);
+    document.getElementById("searchInput").oninput = () => { currentPage = 1; renderCards(); };
+    document.getElementById("chkOnlyWithMods").onchange = () => { currentPage = 1; renderCards(); };
+    document.getElementById("chkMultiOnly").onchange = () => { currentPage = 1; renderCards(); };
+    document.getElementById("chkOnlySelectedMod").onchange = () => { currentPage = 1; renderCards(); };
+
+    document.getElementById("btnBatchApply").onclick = () => {
+      const pid = document.getElementById("batchProviderSelect").value;
+      if (!pid) return;
+      let changed = 0;
+      for (const c of catalog.cards) {
+        if (activePool !== "all" && c.pool !== activePool) continue;
+        if (c.options.some(o => o.provider_id === pid)) {
+          selections[c.card_id] = pid;
+          changed++;
+        }
+      }
+      updateStats();
+      renderCards();
+      showResultModal("批量应用完成", `<p>已将当前范围（<b>${activePool === "all" ? "全部职业" : activePool}</b>）中 <b>${changed}</b> 张卡牌切换为指定卡图包。</p>`);
+    };
+
+    document.getElementById("btnResetSc").onclick = () => {
+      for (const c of catalog.cards) {
+        selections[c.card_id] = c.default_provider_id || "vanilla";
+      }
+      updateStats();
+      renderCards();
+    };
+
+    document.getElementById("btnExport").onclick = async () => {
+      const btn = document.getElementById("btnExport");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/export", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ selections, include_vanilla: false })
+        });
+        const data = await res.json();
+        const summaryLines = Object.entries(data.provider_summary || {})
+          .sort((a, b) => b[1] - a[1])
+          .map(([k, v]) => `  - ${k}: ${v} 张`)
+          .join("\n");
+        showResultModal(
+          "导出成功（可交给哈基米继续合并）",
+          `<p>已导出 <b>${data.selected_count}</b> 张非原版精选卡牌到：</p>
+           <div class="result-box">${escapeHtml(data.latest_path)}\n备份副本: ${escapeHtml(data.stamped_path)}\n\n来源分布：\n${escapeHtml(summaryLines)}</div>
+           <p style="margin-top:12px;"><button type="button" class="primary" id="btnDlJson">下载 JSON 副本</button></p>`
+        );
+        document.getElementById("btnDlJson").onclick = () => {
+          const blob = new Blob([JSON.stringify(data.payload, null, 2)], { type: "application/json" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "sts2_card_selection.json";
+          a.click();
+        };
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    document.getElementById("btnBuild").onclick = async () => {
+      showResultModal(
+        "合并打包为独立纯资源 Mod",
+        `<p>将只提取你选中的非原版卡图，打包为单个干净的 <code>MergedCardArt.pck</code>（不含 DLL、无多余废图）：</p>
+         <div style="display:flex;flex-direction:column;gap:10px;margin:12px 0;">
+           <label>Mod ID：<input type="text" id="inpModId" value="MergedCardArt" /></label>
+           <label>显示名称：<input type="text" id="inpModName" value="精选卡图合集" /></label>
+           <label class="chk"><input type="checkbox" id="chkInstallMods" /> 打包后同时复制到游戏 <code>mods\\</code> 目录</label>
+         </div>
+         <button type="button" class="primary" id="btnConfirmBuild">开始合并打包</button>
+         <div id="buildOutput" style="margin-top:12px;"></div>`
+      );
+      document.getElementById("btnConfirmBuild").onclick = async () => {
+        const b = document.getElementById("btnConfirmBuild");
+        b.disabled = true;
+        b.textContent = "正在打包中...";
+        try {
+          const res = await fetch("/api/build_pck", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              selections,
+              include_vanilla: false,
+              mod_id: document.getElementById("inpModId").value.trim() || "MergedCardArt",
+              mod_name: document.getElementById("inpModName").value.trim() || "精选卡图合集",
+              install_to_mods: document.getElementById("chkInstallMods").checked
+            })
+          });
+          const data = await res.json();
+          const bres = data.build;
+          document.getElementById("buildOutput").innerHTML =
+            `<div class="result-box">打包完成！
+已打包卡牌数: ${bres.packed_cards} 张
+PCK 文件大小: ${bres.pck_size_mb} MB
+PCK 输出路径: ${escapeHtml(bres.pck_path)}
+清单输出路径: ${escapeHtml(bres.manifest_path)}
+选择列表已同步保存至: ${escapeHtml(data.export.latest_path)}${data.installed_dir ? "\n已安装到游戏目录: " + escapeHtml(data.installed_dir) : ""}</div>`;
+        } finally {
+          b.disabled = false;
+          b.textContent = "开始合并打包";
+        }
+      };
+    };
+
+    document.getElementById("btnCloseCompare").onclick = () => document.getElementById("compareModal").classList.remove("open");
+    document.getElementById("compareModal").onclick = (e) => {
+      if (e.target === e.currentTarget) e.currentTarget.classList.remove("open");
+    };
+    document.getElementById("btnCloseResult").onclick = () => document.getElementById("resultModal").classList.remove("open");
+    document.getElementById("resultModal").onclick = (e) => {
+      if (e.target === e.currentTarget) e.currentTarget.classList.remove("open");
+    };
+
+    loadCatalog(false);
+  </script>
+</body>
+</html>

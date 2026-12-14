@@ -1,0 +1,258 @@
+<Window x:Class="Sts2ModLauncher.MainWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="杀戮尖塔 2 · Mod 启动器" Width="1216" Height="756" MinWidth="810" MinHeight="540"
+        WindowStartupLocation="CenterScreen" PreviewKeyDown="OnWindowKeyDown"
+        Style="{StaticResource {x:Type Window}}">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="VisibleWhenTrue"/>
+        <Style x:Key="GridText" TargetType="TextBlock">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="StatusText" TargetType="TextBlock">
+            <Setter Property="Text" Value="未勾选"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Checked}" Value="True"><Setter Property="Text" Value="已勾选"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    <Grid Background="{StaticResource Canvas}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="{StaticResource Chrome}" BorderBrush="{StaticResource SoftLine}" BorderThickness="0,0,0,1">
+            <DockPanel Margin="22,12">
+              <StackPanel Orientation="Horizontal">
+                <Border Style="{StaticResource BrandTile}">
+                    <Path Data="{StaticResource BrandGlyph}" Stroke="{StaticResource Accent}" StrokeThickness="1.55"
+                          StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" Width="19" Height="21" Stretch="Uniform"/>
+                </Border>
+                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="杀戮尖塔 2" FontSize="21" FontWeight="SemiBold"/>
+                    <TextBlock Text="Mod 启动器" Style="{StaticResource QuietText}" Margin="1,0,0,0"/>
+                </StackPanel>
+              </StackPanel>
+              <Border Background="{StaticResource Line}" Width="1" Height="30" Margin="22,0,16,0"/>
+              <DockPanel x:Name="FolderBar" VerticalAlignment="Center" IsEnabled="False">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+                    <Button x:Name="NewFolder" Content="＋ 新建文件夹" Click="OnNewFolder" Padding="9,0"/>
+                    <Button x:Name="RenameFolder" Content="&#xE70F;" FontFamily="Segoe MDL2 Assets" Width="32" Padding="0"
+                            Style="{StaticResource GhostButton}" Click="OnRenameFolder" ToolTip="重命名当前文件夹" AutomationProperties.Name="重命名当前文件夹"/>
+                    <Button x:Name="DeleteFolder" Content="&#xE74D;" FontFamily="Segoe MDL2 Assets" Width="32" Padding="0"
+                            Style="{StaticResource GhostButton}" Click="OnDeleteFolder" ToolTip="删除当前文件夹" AutomationProperties.Name="删除当前文件夹"/>
+                </StackPanel>
+                <ScrollViewer x:Name="FolderScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                              PreviewMouseWheel="OnFolderWheel" PreviewDragOver="OnFolderScroll" Focusable="False">
+                    <StackPanel x:Name="FolderTabs" Orientation="Horizontal"/>
+                </ScrollViewer>
+              </DockPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource Panel}" Margin="22,15,22,13" Padding="10">
+            <Grid >
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="160"/>
+                    <ColumnDefinition Width="116"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="22"/>
+                    <ColumnDefinition Width="152"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid Margin="0,0,8,0">
+                    <TextBox x:Name="Search" Padding="33,0,9,0" TextChanged="OnSearchChanged" MaxLength="256"
+                             AutomationProperties.Name="搜索 Mod" ToolTip="搜索名称、ID、描述或来源（Ctrl+F）"/>
+                    <Path Data="{StaticResource SearchGlyph}" Stroke="{StaticResource Muted}" StrokeThickness="1.65"
+                          StrokeEndLineCap="Round" Stretch="Uniform" Width="15" Height="15" Margin="11,0,0,0"
+                          HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    <TextBlock x:Name="SearchHint" Text="搜索 Mod" Foreground="{StaticResource Muted}" VerticalAlignment="Center"
+                               Margin="33,0,10,0" IsHitTestVisible="False"/>
+                </Grid>
+                <ComboBox Grid.Column="1" x:Name="Filter" Margin="0,0,8,0" SelectionChanged="OnFilterChanged"
+                          AutomationProperties.Name="筛选 Mod">
+                    <ComboBoxItem Content="全部 Mod"/>
+                    <ComboBoxItem Content="已勾选"/>
+                    <ComboBoxItem Content="未勾选"/>
+                    <ComboBoxItem Content="本地来源"/>
+                    <ComboBoxItem Content="创意工坊"/>
+                    <ComboBoxItem Content="双来源"/>
+                </ComboBox>
+                <Button Grid.Column="2" x:Name="Rescan" Click="OnRescan" ToolTip="重新扫描 Mod（F5）">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource RefreshGlyph}" Stroke="{StaticResource Secondary}" StrokeThickness="1.65"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock x:Name="ScanText" Text="重新扫描" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Border Grid.Column="3" Width="1" Height="24" Background="{StaticResource Line}" HorizontalAlignment="Center"/>
+                <Grid Grid.Column="4" Margin="0,0,8,0">
+                    <ComboBox x:Name="Preset" IsEditable="True" IsTextSearchEnabled="False"
+                              AutomationProperties.Name="预设名称" ToolTip="输入一个名称以保存，或从下拉列表选择已有预设"/>
+                    <TextBlock x:Name="PresetHint" Text="预设名称" Foreground="{StaticResource Muted}" Margin="10,0,28,0"
+                               VerticalAlignment="Center" IsHitTestVisible="False"/>
+                </Grid>
+                <Button Grid.Column="5" x:Name="Apply" Content="应用" Margin="0,0,8,0" Click="OnApplyPreset"
+                        AutomationProperties.Name="应用预设" ToolTip="应用选中的预设"/>
+                <Button Grid.Column="6" x:Name="Save" Content="保存为预设" Click="OnSavePreset"/>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" Margin="22,0,22,13">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="477"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="0.39*" MinWidth="250" MaxWidth="352"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Panel}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="51"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Grid Margin="14,0,10,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Mod 列表" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="ResultCount" Style="{StaticResource QuietText}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel  Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button x:Name="CheckVisible" Content="勾选可见" Height="30" Click="OnCheckVisible"
+                                    ToolTip="勾选当前搜索或筛选结果中的全部 Mod"/>
+                            <Button x:Name="UncheckVisible" Content="取消可见" Height="30" Margin="7,0,0,0" Click="OnUncheckVisible"
+                                    ToolTip="取消勾选当前搜索或筛选结果中的全部 Mod"/>
+                        </StackPanel>
+                    </Grid>
+                    <DataGrid Grid.Row="1" x:Name="ModGrid" Background="{StaticResource Surface}" BorderThickness="0"
+                              PreviewMouseLeftButtonDown="OnRowDown" PreviewMouseMove="OnRowMove" PreviewMouseLeftButtonUp="OnRowUp"
+                              Foreground="{StaticResource Text}" RowHeight="36" ColumnHeaderHeight="33"
+                              AutoGenerateColumns="False" HeadersVisibility="Column" GridLinesVisibility="None"
+                              CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False" CanUserResizeRows="False"
+                              IsReadOnly="True" SelectionUnit="FullRow" SelectionMode="Extended" SelectionChanged="OnSelectionChanged"
+                              EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                              VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"
+                              VirtualizingPanel.ScrollUnit="Pixel" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              HorizontalContentAlignment="Stretch" Margin="1,0,1,8" AutomationProperties.Name="Mod 列表">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="49" CanUserResize="False" CanUserSort="False">
+                                <DataGridTemplateColumn.Header>
+                                    <TextBlock Text="加载" HorizontalAlignment="Center"/>
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding Checked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                  HorizontalAlignment="Center" Focusable="False"
+                                                  IsEnabled="{Binding DataContext.CanChangeMods, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                  AutomationProperties.Name="{Binding Label, StringFormat=加载 {0}}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Mod 名称" Width="1.55*" MinWidth="130" SortMemberPath="Label" >
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                    <TextBlock Text="{Binding Label}" Style="{StaticResource GridText}" ToolTip="{Binding Label}"/>
+                                </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Mod ID" Width="1.15*" MinWidth="77" SortMemberPath="Id">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                    <TextBlock Text="{Binding Id}" Style="{StaticResource GridText}" Foreground="{StaticResource Muted}" ToolTip="{Binding Id}"/>
+                                </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="描述" Width="1.4*" MinWidth="95" SortMemberPath="DescriptionPreview">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                    <TextBlock Text="{Binding DescriptionPreview}" Style="{StaticResource GridText}" Foreground="{StaticResource Muted}">
+                                        <TextBlock.ToolTip><ToolTip><TextBlock Text="{Binding DescriptionPreview}" TextWrapping="Wrap" MaxHeight="125" TextTrimming="CharacterEllipsis"/></ToolTip></TextBlock.ToolTip>
+                                    </TextBlock>
+                                </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="来源" Width="110" MinWidth="85" SortMemberPath="SourceLabel">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                    <Border Style="{StaticResource SourceBadge}" HorizontalAlignment="Left" ToolTip="{Binding SourceLabel}">
+                                        <TextBlock Text="{Binding ShortSourceLabel}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                                    </Border>
+                                </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <StackPanel Grid.Row="1" x:Name="EmptyPanel" IsHitTestVisible="False" HorizontalAlignment="Center"
+                                VerticalAlignment="Center" Margin="20" Visibility="Collapsed">
+                        <TextBlock x:Name="EmptyTitle" Style="{StaticResource SectionTitle}" TextAlignment="Center"/>
+                        <TextBlock x:Name="EmptyHint" Style="{StaticResource QuietText}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,7,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Panel}">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="49"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <Border BorderBrush="{StaticResource SoftLine}" BorderThickness="0,0,0,1">
+                        <TextBlock Text="Mod 详情" Style="{StaticResource SectionTitle}" Margin="17,0" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Grid.Row="1" x:Name="DetailEmpty" Text="选中一项，查看描述、来源和依赖。" Style="{StaticResource QuietText}"
+                               Margin="18,22" TextWrapping="Wrap"/>
+                    <ScrollViewer Grid.Row="1" x:Name="DetailPane" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  Visibility="Collapsed" Focusable="False">
+                        <StackPanel Margin="17,15,15,20">
+                            <TextBlock Text="{Binding Label}" FontSize="21" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <WrapPanel Margin="0,10,0,0">
+                                <Border Style="{StaticResource StatusBadge}" Margin="0,0,6,4"><TextBlock Style="{StaticResource StatusText}"/></Border>
+                                <Border Style="{StaticResource SourceBadge}" Margin="0,0,0,4" Padding="7,3">
+                                    <TextBlock Text="{Binding SourceLabel}" FontSize="12"/>
+                                </Border>
+                            </WrapPanel>
+                            <TextBlock x:Name="DetailFolder" Style="{StaticResource QuietText}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="Mod ID" Style="{StaticResource QuietText}" Margin="0,16,0,4"/>
+                            <TextBox Text="{Binding Id, Mode=OneWay}" IsReadOnly="True" Height="Auto" MinHeight="31"
+                                     VerticalContentAlignment="Center" Padding="8,5" ToolTip="可选中并复制 Mod ID"/>
+                            <Border Height="1" Background="{StaticResource SoftLine}" Margin="0,17,0,15"/>
+                            <TextBlock Text="描述" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Text="{Binding DetailDescription}" TextWrapping="Wrap" Foreground="{StaticResource Secondary}"
+                                       Margin="0,7,0,0" LineHeight="21"/>
+                            <StackPanel Visibility="{Binding HasDependencies, Converter={StaticResource VisibleWhenTrue}}">
+                                <Border Height="1" Background="{StaticResource SoftLine}" Margin="0,17,0,15"/>
+                                <TextBlock Text="依赖" Style="{StaticResource SectionTitle}"/>
+                                <ItemsControl ItemsSource="{Binding Dependencies}" Margin="0,4,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate><TextBlock Text="{Binding}" Foreground="{StaticResource Secondary}" Margin="0,4,0,0" TextWrapping="Wrap"/></DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="3" Background="{StaticResource Chrome}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+            <Grid>
+                <ProgressBar x:Name="BusyBar" Height="2" VerticalAlignment="Top" IsIndeterminate="False" Visibility="Collapsed"
+                             Background="{StaticResource Chrome}" Foreground="{StaticResource Accent}" BorderThickness="0"/>
+                <Grid Margin="22,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                        <DockPanel>
+                            <TextBlock x:Name="Totals" Text="正在读取 Mod…" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="ActivePreset" Style="{StaticResource QuietText}" Margin="13,1,0,0"
+                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                        </DockPanel>
+                        <TextBlock x:Name="Status" Style="{StaticResource QuietText}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"
+                                   AutomationProperties.LiveSetting="Polite" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="Cancel" Style="{StaticResource GhostButton}" Content="取消" Click="OnCancel"/>
+                        <Button x:Name="Vanilla" Content="本次不加载 Mod" Click="OnVanilla" Margin="7,0,0,0" Height="40"/>
+                        <Button x:Name="Start" Style="{StaticResource PrimaryButton}" Content="按勾选启动"
+                                Margin="10,0,0,0" MinWidth="132" Click="OnStart" ToolTip="按当前勾选启动（Ctrl+Enter）"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

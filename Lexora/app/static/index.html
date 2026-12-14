@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/boot.js"></script>
+  <title>Lexora · 英语词汇工作台</title>
+</head>
+<body>
+  <div class="shell" id="shell">
+    <aside class="sidebar" aria-label="主导航">
+      <a class="brand" href="#home"><img src="/assets/favicon.svg" alt=""><span>Lexora<small>英语词汇工作台</small></span></a>
+      <nav id="nav"></nav>
+      <div class="sidefoot"><span class="local-dot"></span><span>本地工作区<small>Lexora 1.0.1</small></span></div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <button class="icon-button" id="collapse" aria-label="切换侧栏"></button>
+        <span id="crumb"></span>
+        <div class="top-actions">
+          <button id="search-open" class="search-open"><span id="search-icon"></span><span>搜索单词、释义</span><kbd>Ctrl K</kbd></button>
+          <button class="icon-button" id="notifications" aria-label="通知"></button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1"></main>
+    </div>
+  </div>
+  <dialog id="modal" aria-labelledby="modal-title"><div id="modal-body"></div></dialog>
+  <div id="toasts" aria-live="polite"></div>
+  <script type="module" src="/assets/app.js"></script>
+</body>
+</html>

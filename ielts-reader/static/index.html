@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雅思阅读生词滚雪球 · Vocab Snowball</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部工具栏 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="toggleSidebarBtn" class="icon-btn" title="折叠/展开左侧书库">☰</button>
+        <div class="brand">
+          <span class="brand-title">雅思阅读生词滚雪球</span>
+          <span class="brand-sub">Vocab Snowball</span>
+        </div>
+        <div class="global-stats" id="globalStats">
+          <span class="stat-pill known">已认识 <strong id="totalKnownCount">0</strong></span>
+          <span class="stat-pill unknown">不认识 <strong id="totalUnknownCount">0</strong></span>
+          <button type="button" class="stat-pill proper clickable-pill" id="properStatPill" title="点击在右侧查看全部专有名词">专有名词 <strong id="totalProperCount">0</strong></button>
+          <span class="stat-pill docs">已刷篇目 <strong id="totalDocsCount">0</strong></span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="toggle-chip" title="同词根单复数/时态联动标记（例如 cars 与 car 互相关联）">
+          <input type="checkbox" id="lemmaLinkToggle" checked />
+          <span>词形联动</span>
+        </label>
+        <label class="toggle-chip" title="自动隐藏没有待审单词的句子（全认识或均已标为不认识）">
+          <input type="checkbox" id="hideKnownSentencesToggle" checked />
+          <span>隐藏已审句</span>
+        </label>
+        <label class="toggle-chip" title="淡化已认识的单词，只突出未审核和生词">
+          <input type="checkbox" id="focusModeToggle" />
+          <span>聚焦生词</span>
+        </label>
+        <label class="toggle-chip" title="开启后无需按 Ctrl，左键单击单词即可切换不认识">
+          <input type="checkbox" id="clickMarkToggle" />
+          <span>单击标生词</span>
+        </label>
+        <label class="toggle-chip" title="显示 PDF 中的中文翻译、重点词汇与语法解析">
+          <input type="checkbox" id="showAllNotesToggle" />
+          <span>显示全部译注</span>
+        </label>
+        <button id="undoBtn" class="btn btn-ghost" disabled title="撤销上一步词库操作">↩ 撤销</button>
+        <button id="openDataModalBtn" class="btn btn-primary">⇄ 导入 / 导出词库</button>
+      </div>
+    </header>
+
+    <!-- 主体三栏 -->
+    <main class="workspace">
+      <!-- 左侧栏：拖拽导入 + E盘书库 -->
+      <aside class="sidebar" id="sidebar">
+        <div id="dropZone" class="drop-zone">
+          <input type="file" id="pdfFileInput" accept=".pdf,application/pdf" hidden />
+          <div class="drop-icon">📄</div>
+          <div class="drop-title">拖拽 PDF 到这里，或点击选择</div>
+          <div class="drop-desc">自动识别英文原句并套用已有词库</div>
+        </div>
+
+        <div class="library-header">
+          <span>本地书库（library）</span>
+          <button id="refreshLibraryBtn" class="mini-btn" title="刷新书库目录">刷新</button>
+        </div>
+        <div class="library-search-wrap">
+          <input type="text" id="librarySearchInput" class="search-input" placeholder="筛选篇目名称，如 Whale / Perkin..." />
+        </div>
+        <div id="libraryTree" class="library-tree">
+          <div class="empty-hint">正在扫描本地书库...</div>
+        </div>
+      </aside>
+
+      <!-- 中间栏：英文原文阅读区 -->
+      <section class="reader-pane">
+        <div id="emptyReader" class="empty-reader">
+          <div class="empty-card">
+            <h2>开始“利滚利”筛查你的雅思阅读生词</h2>
+            <p>从左侧选择一份 <code>library</code> 里的 PDF，或者直接把任意英文 PDF 拖进来。</p>
+            <div class="how-to-grid">
+              <div class="how-item">
+                <span class="key-cap">鼠标悬浮 + Ctrl</span>
+                <span>标记 / 取消该单词为 <strong>不认识</strong>（也支持 Ctrl + 左键点击）</span>
+              </div>
+              <div class="how-item">
+                <span class="key-cap">鼠标悬浮 + Alt</span>
+                <span>二次审核时一键标记为 <strong>已认识</strong>（也支持 Alt + 左键点击）</span>
+              </div>
+              <div class="how-item">
+                <span class="key-cap">读完点击底部按钮</span>
+                <span>一键把本篇剩余单词全部标记为 <strong>认识</strong>，保留生词</span>
+              </div>
+              <div class="how-item">
+                <span class="key-cap">下一篇自动过滤</span>
+                <span>已认识词自动变淡，历史不认识词自动<strong>标红高亮</strong>并计入红色统计</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="readerContent" class="reader-content hidden">
+          <div class="doc-banner">
+            <div class="doc-banner-top">
+              <div>
+                <div class="doc-title" id="docTitle">—</div>
+                <div class="doc-meta" id="docMeta">—</div>
+              </div>
+              <div class="doc-progress-badges" id="docBadges"></div>
+            </div>
+            <div class="legend-bar">
+              <span class="legend-item"><i class="dot unseen"></i> 待审核（未入库）</span>
+              <span class="legend-item"><i class="dot unknown"></i> 不认识（含自动套用的历史生词）</span>
+              <span class="legend-item"><i class="dot proper"></i> 专有名词（人名/地名/机构，自动橙标不计入词库）</span>
+              <span class="legend-item"><i class="dot known"></i> 已认识（自动淡化）</span>
+            </div>
+          </div>
+
+          <div id="sentencesList" class="sentences-list"></div>
+
+          <!-- 底部吸底操作条 -->
+          <div class="reader-footer">
+            <div class="shortcut-hint">
+              <span><kbd>悬浮</kbd> + <kbd>Ctrl</kbd> 标为不认识</span>
+              <span><kbd>悬浮</kbd> + <kbd>Alt</kbd> 标为已认识</span>
+            </div>
+            <div class="footer-actions">
+              <button id="clearPassageBtn" class="btn btn-danger-outline" title="清除本篇文章中所有单词的认识/不认识标记">🗑 清除本篇标记</button>
+              <button id="finishPassageBtn" class="btn btn-finish">
+                ✓ 读完本篇：剩余 <span id="remainingUnseenCount">0</span> 词标为认识
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧栏：生词 & 二次审核工作台 -->
+      <aside class="review-pane">
+        <div class="review-tabs">
+          <button class="tab-btn active" data-tab="docUnknown">本篇生词 <span id="tabDocUnknownCount">0</span></button>
+          <button class="tab-btn" data-tab="docReview">历史再现 <span id="tabDocReviewCount">0</span></button>
+          <button class="tab-btn" data-tab="docUnseen">待审词 <span id="tabDocUnseenCount">0</span></button>
+          <button class="tab-btn" data-tab="allDict">总词库</button>
+        </div>
+
+        <div class="review-filter-bar">
+          <input type="text" id="reviewSearchInput" class="search-input" placeholder="搜索单词..." />
+          <select id="dictScopeSelect" class="scope-select hidden">
+            <option value="unknown">仅看全部不认识</option>
+            <option value="known">仅看全部已认识</option>
+            <option value="proper">仅看全部专有名词</option>
+          </select>
+        </div>
+
+        <div id="reviewList" class="review-list">
+          <div class="empty-hint">打开一篇文章后，这里会实时汇总需要核对的单词。</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 导入导出弹窗 -->
+  <div id="dataModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>词库导入 / 导出（利滚利数据管理）</h3>
+        <button id="closeDataModalBtn" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section">
+          <h4>1. 导出词库（可单独导出“认识”与“不认识”两份数据）</h4>
+          <p class="section-desc">你的每次标记都会自动保存在本地 `data/vocab_store.json` 和浏览器缓存中；也可以随时导出给其他工具或做备份。</p>
+          <div class="export-grid">
+            <div class="export-box">
+              <div class="export-title">不认识词表（<span id="modalUnknownCount">0</span> 词）</div>
+              <div class="btn-row">
+                <button class="btn btn-sm" data-export="unknown:txt">导出 .TXT</button>
+                <button class="btn btn-sm" data-export="unknown:csv">导出 .CSV（含例句）</button>
+                <button class="btn btn-sm" data-export="unknown:json">导出 .JSON</button>
+              </div>
+            </div>
+            <div class="export-box">
+              <div class="export-title">认识词表（<span id="modalKnownCount">0</span> 词）</div>
+              <div class="btn-row">
+                <button class="btn btn-sm" data-export="known:txt">导出 .TXT</button>
+                <button class="btn btn-sm" data-export="known:csv">导出 .CSV</button>
+                <button class="btn btn-sm" data-export="known:json">导出 .JSON</button>
+              </div>
+            </div>
+          </div>
+          <div class="backup-row">
+            <button class="btn btn-primary btn-sm" data-export="all:json">⬇ 导出完整词库备份（.JSON）</button>
+            <button class="btn btn-sm" data-export="proper:txt">导出专有名词 .TXT（<span id="modalProperCount">0</span>）</button>
+            <button id="migrateProperBtn" class="btn btn-sm" style="border-color:#fdba74;color:#c2410c;background:#fff7ed;">🔍 扫描已刷篇目，剥离已有词库中的专有名词</button>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <h4>2. 导入词库（合并到当前词库，立刻对所有 PDF 生效）</h4>
+          <p class="section-desc">支持 `.txt`（每行一个单词）、`.csv`（首列为单词）或本工具导出的 `.json` 文件。</p>
+          <div class="import-grid">
+            <label class="import-card">
+              <input type="file" id="importUnknownInput" accept=".txt,.csv,.json" hidden />
+              <strong>导入「不认识」词表</strong>
+              <span>加入生词本（遇到即高亮二次审核）</span>
+            </label>
+            <label class="import-card">
+              <input type="file" id="importKnownInput" accept=".txt,.csv,.json" hidden />
+              <strong>导入「认识」词表</strong>
+              <span>自动剔除熟词（读新文章直接淡化）</span>
+            </label>
+            <label class="import-card">
+              <input type="file" id="importBackupInput" accept=".json" hidden />
+              <strong>恢复完整备份（.JSON）</strong>
+              <span>合并认识词、不认识词与已刷记录</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-section danger-zone">
+          <h4>3. 重置数据</h4>
+          <button id="resetStoreBtn" class="btn btn-danger btn-sm">清空全部本地词库（需二次确认）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 读完本篇后的下一篇确认弹窗 -->
+  <div id="nextDocModal" class="modal-backdrop hidden">
+    <div class="modal-card next-modal-card">
+      <div class="modal-header">
+        <h3>本篇已归档完成</h3>
+        <button id="closeNextDocModalBtn" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="nextDocSummary" class="next-doc-summary">—</p>
+        <div class="next-doc-preview">
+          <div class="next-doc-tag" id="nextDocTag">下一篇阅读</div>
+          <div class="next-doc-title" id="nextDocTitle">—</div>
+          <div class="next-doc-path" id="nextDocPath">—</div>
+        </div>
+        <div class="next-modal-actions">
+          <button id="stayCurrentDocBtn" class="btn btn-ghost">留在当前页</button>
+          <button id="goNextDocBtn" class="btn btn-finish">继续阅读下一篇 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 悬浮状态提示 Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/lemmatizer.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

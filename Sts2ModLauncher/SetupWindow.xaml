@@ -1,0 +1,45 @@
+<Window x:Class="Sts2ModLauncher.SetupWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="杀戮尖塔 2 · 设置 Steam 启动项" Width="670" SizeToContent="Height"
+        MinWidth="550" WindowStartupLocation="CenterScreen" ResizeMode="CanMinimize"
+        Style="{StaticResource {x:Type Window}}">
+    <Grid Background="{StaticResource Canvas}">
+        <StackPanel Margin="22,19,22,17">
+            <StackPanel Orientation="Horizontal">
+                <Border Style="{StaticResource BrandTile}">
+                    <Path Data="{StaticResource BrandGlyph}" Stroke="{StaticResource Accent}" StrokeThickness="1.55"
+                          StrokeLineJoin="Round" Width="19" Height="21" Stretch="Uniform"
+                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="设置 Steam 启动项" FontSize="22" FontWeight="SemiBold"/>
+                    <TextBlock Text="杀戮尖塔 2 · Mod 启动器" Style="{StaticResource QuietText}"/>
+                </StackPanel>
+            </StackPanel>
+            <TextBlock Margin="0,16,0,14" TextWrapping="Wrap" LineHeight="21" Foreground="{StaticResource Secondary}">
+                在 Steam 库中右键点击《Slay the Spire 2》，打开<Run FontWeight="SemiBold" Foreground="{StaticResource Text}">属性 → 通用 → 启动选项</Run>，粘贴下面生成的整行。
+            </TextBlock>
+            <Border Style="{StaticResource Panel}" Padding="14,12,14,14">
+                <StackPanel>
+                    <TextBlock Text="原有游戏参数（可留空）" Foreground="{StaticResource Secondary}" Margin="0,0,0,7"/>
+                    <TextBox x:Name="ExistingOptions" AutomationProperties.Name="原有游戏参数" TextChanged="OnOptionsChanged"/>
+                    <TextBlock Text="完整 Steam 启动项" Foreground="{StaticResource Secondary}" Margin="0,13,0,7"/>
+                    <TextBox x:Name="Command" IsReadOnlyCaretVisible="True" IsReadOnly="True"
+                             AutomationProperties.Name="完整 Steam 启动项" Height="Auto" MinHeight="47" MaxHeight="112" VerticalScrollBarVisibility="Auto"
+                             TextWrapping="Wrap" Padding="10,7" VerticalContentAlignment="Center"
+                             FontFamily="Consolas, Microsoft YaHei UI"/>
+                </StackPanel>
+            </Border>
+            <Grid Margin="0,14,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock x:Name="Feedback" Text="移动程序后，请重新生成启动项。" VerticalAlignment="Center" TextWrapping="Wrap"
+                           Style="{StaticResource QuietText}" Margin="0,0,12,0" AutomationProperties.LiveSetting="Polite"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Content="关闭" Style="{StaticResource GhostButton}" IsCancel="True" Click="OnClose" Margin="0,0,8,0"/>
+                    <Button Content="复制启动项" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="OnCopy"/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>STS2 Boss 合集 &amp; 先古之民选皮合并工具</title>
+  <style>
+    :root {
+      --bg: #0f1218;
+      --panel: #171c26;
+      --panel-2: #1e2533;
+      --border: #2c3548;
+      --text: #e6ebf5;
+      --muted: #8f9bb3;
+      --gold: #f0b95b;
+      --gold-dim: rgba(240, 185, 91, 0.16);
+      --green: #4cd495;
+      --blue: #5aa9ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 18, 24, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: baseline; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 18px; color: var(--gold); }
+    .brand span { font-size: 13px; color: var(--muted); }
+    .tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    button:hover { border-color: #4f5f7f; background: #262f40; }
+    button.primary {
+      background: linear-gradient(135deg, #d49635, #f0b95b);
+      color: #16120b;
+      border-color: var(--gold);
+    }
+    button.success {
+      background: rgba(76, 212, 149, 0.16);
+      border-color: var(--green);
+      color: var(--green);
+    }
+    main { padding: 18px 22px 60px; max-width: 1380px; margin: 0 auto; }
+    .subbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .chk { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text); }
+    .chk input { accent-color: var(--gold); }
+
+    .grid-cards { display: flex; flex-direction: column; gap: 14px; }
+    .row-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .row-card.picked { border-color: rgba(240, 185, 91, 0.6); }
+    .row-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .row-title { display: flex; align-items: baseline; gap: 10px; }
+    .row-title strong { font-size: 16px; color: #fff; }
+    .row-title code { font-size: 12px; color: var(--muted); }
+    .pill {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+    }
+    .pill.gold { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
+    .pill.green { border-color: var(--green); color: var(--green); background: rgba(76, 212, 149, 0.12); }
+
+    .boss-compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .preview-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .preview-box img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: contain;
+      background: #0a0c10;
+      display: block;
+    }
+    .preview-cap {
+      padding: 7px 10px;
+      font-size: 12px;
+      color: var(--text);
+      border-top: 1px solid var(--border);
+    }
+
+    .opt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 12px;
+    }
+    .opt-card {
+      position: relative;
+      background: var(--panel-2);
+      border: 2px solid transparent;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+    .opt-card:hover { border-color: #4d5d7a; }
+    .opt-card.selected { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(240, 185, 91, 0.35); }
+    .opt-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: contain;
+      background: #0a0c10;
+      display: block;
+    }
+    .opt-tag {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: var(--gold);
+      color: #16120b;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      display: none;
+    }
+    .opt-card.selected .opt-tag { display: block; }
+    .opt-zoom {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(10, 12, 18, 0.8);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 6px;
+      font-size: 11px;
+      padding: 2px 7px;
+    }
+    .opt-name {
+      padding: 8px 10px;
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+      color: var(--text);
+    }
+    .opt-card.selected .opt-name { color: var(--gold); font-weight: 600; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(6, 8, 12, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 920px;
+      width: 100%;
+      max-height: 90vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-head {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body { padding: 16px 18px; overflow-y: auto; }
+    .modal-body img { max-width: 100%; max-height: 70vh; display: block; margin: 0 auto; border-radius: 8px; }
+    .result-box {
+      background: #0c1017;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #cfe4ff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Boss 合集 &amp; 先古之民选皮工具</h1>
+      <span id="statusText">正在扫描...</span>
+    </div>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="boss">Boss 合集 (7)</button>
+      <button type="button" class="tab-btn" data-tab="ancients">先古之民 (8)</button>
+    </div>
+    <div class="actions">
+      <button type="button" id="btnBuildBoss" class="success">打包 Boss 合集</button>
+      <button type="button" id="btnBuildAncients" class="success">打包先古之民</button>
+      <button type="button" id="btnBuildAll" class="primary">一键全部打包并安装</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="tabBoss">
+      <div class="subbar">
+        <div>勾选你想从 <code>BossSkin</code> 保留的 Boss（默认已自动勾上白猫/半血爆衣里缺失的那几位）；右侧会同时展示你目前白猫/半血爆衣里的现有皮肤供对比。</div>
+        <div style="display:flex;gap:12px;align-items:center;">
+          <label class="chk"><input type="checkbox" id="chkBossInstall" checked /> 安装到 <code>mods\PrivateBossSkin</code></label>
+          <label class="chk"><input type="checkbox" id="chkBossCleanOld" checked /> 顺手删除本地 <code>mods\test\BossSkin</code></label>
+        </div>
+      </div>
+      <div class="grid-cards" id="bossList"></div>
+    </section>
+
+    <section id="tabAncients" style="display:none;">
+      <div class="subbar">
+        <div>为每位先古挑选 1 张立绘（合并掉 <code>先古全娘化</code> 与 <code>AzusaX</code> 的重复文件）；涅奥默认保留你的独立动态版 <code>neowSkin</code>。</div>
+        <label class="chk"><input type="checkbox" id="chkAncInstall" checked /> 安装到 <code>mods\PrivateAncients</code></label>
+      </div>
+      <div class="grid-cards" id="ancientsList"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="imgModal">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="imgModalTitle">大图预览</strong>
+        <button type="button" onclick="document.getElementById('imgModal').classList.remove('open')">关闭</button>
+      </div>
+      <div class="modal-body" id="imgModalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="resModal">
+    <div class="modal" style="max-width:720px;">
+      <div class="modal-head">
+        <strong id="resModalTitle">完成</strong>
+        <button type="button" onclick="document.getElementById('resModal').classList.remove('open')">关闭</button>
+      </div>
+      <div class="modal-body" id="resModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    let catalog = null;
+    let bossChecked = new Set();
+    let ancientSel = {};
+
+    function esc(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function openImg(title, url) {
+      document.getElementById("imgModalTitle").textContent = title;
+      document.getElementById("imgModalBody").innerHTML = `<img src="${url}" />`;
+      document.getElementById("imgModal").classList.add("open");
+    }
+
+    function showRes(title, html) {
+      document.getElementById("resModalTitle").textContent = title;
+      document.getElementById("resModalBody").innerHTML = html;
+      document.getElementById("resModal").classList.add("open");
+    }
+
+    function updateStatus() {
+      const aCount = Object.values(ancientSel).filter(v => v && v !== "none").length;
+      document.getElementById("statusText").textContent =
+        `已勾 Boss ${bossChecked.size} / ${catalog.bosses.items.length} 位 · 先古已选 ${aCount} / ${catalog.ancients.items.length} 位`;
+    }
+
+    function renderBosses() {
+      const root = document.getElementById("bossList");
+      if (!catalog.bosses.items.length) {
+        root.innerHTML = `<div class="row-card">未找到 BossSkin.pck，无需处理。</div>`;
+        return;
+      }
+      root.innerHTML = catalog.bosses.items.map(b => {
+        const checked = bossChecked.has(b.boss_id);
+        return `
+          <div class="row-card ${checked ? "picked" : ""}" data-boss="${esc(b.boss_id)}">
+            <div class="row-head">
+              <div class="row-title">
+                <label class="chk" style="font-size:16px;font-weight:700;">
+                  <input type="checkbox" class="boss-chk" data-boss="${esc(b.boss_id)}" ${checked ? "checked" : ""} />
+                  ${esc(b.name_zh)}
+                </label>
+                <code>${esc(b.boss_id)} (${b.file_count} 个资源)</code>
+              </div>
+              <span class="pill ${b.existing_skin ? "green" : "gold"}">
+                ${b.existing_skin ? "现有: " + esc(b.existing_skin.source_label) : "当前无其他皮肤（推荐保留）"}
+              </span>
+            </div>
+            <div class="boss-compare">
+              ${b.previews.map(p => `
+                <div class="preview-box" onclick="openImg('${esc(b.name_zh)} - BossSkin (${esc(p.label)})', '${p.url}')">
+                  <img src="${p.url}" loading="lazy" />
+                  <div class="preview-cap">BossSkin · ${esc(p.label)}（点击放大）</div>
+                </div>
+              `).join("")}
+              ${b.existing_skin ? `
+                <div class="preview-box" style="border-color:rgba(76,212,149,0.5);" onclick="openImg('${esc(b.name_zh)} - 现有皮肤', '${b.existing_skin.url}')">
+                  <img src="${b.existing_skin.url}" loading="lazy" />
+                  <div class="preview-cap" style="color:var(--green);">当前已装 · ${esc(b.existing_skin.source_label)}</div>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      root.querySelectorAll(".boss-chk").forEach(chk => {
+        chk.onchange = () => {
+          const bid = chk.dataset.boss;
+          if (chk.checked) bossChecked.add(bid);
+          else bossChecked.delete(bid);
+          chk.closest(".row-card").classList.toggle("picked", chk.checked);
+          updateStatus();
+        };
+      });
+    }
+
+    function renderAncients() {
+      const root = document.getElementById("ancientsList");
+      root.innerHTML = catalog.ancients.items.map(a => {
+        const cur = ancientSel[a.ancient_id] || "none";
+        const curOpt = a.options.find(o => o.option_id === cur);
+        return `
+          <div class="row-card picked" data-anc="${esc(a.ancient_id)}">
+            <div class="row-head">
+              <div class="row-title">
+                <strong>${esc(a.name_zh)}</strong>
+                <code>${esc(a.ancient_id)}</code>
+              </div>
+              <span class="pill gold">当前: ${curOpt ? esc(curOpt.label) : "使用原版 / 不替换"}</span>
+            </div>
+            <div class="opt-grid">
+              <div class="opt-card ${cur === "none" ? "selected" : ""}" data-aid="${esc(a.ancient_id)}" data-oid="none">
+                <div style="aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:#0a0c10;color:var(--muted);font-size:13px;">保持游戏原版</div>
+                <span class="opt-tag">已选</span>
+                <div class="opt-name">不替换（原版）</div>
+              </div>
+              ${a.options.map(o => `
+                <div class="opt-card ${cur === o.option_id ? "selected" : ""}" data-aid="${esc(a.ancient_id)}" data-oid="${esc(o.option_id)}">
+                  <img src="${o.url}" loading="lazy" />
+                  <span class="opt-tag">已选</span>
+                  <button type="button" class="opt-zoom" onclick="event.stopPropagation();openImg('${esc(a.name_zh)} - ${esc(o.label)}', '${o.url}')">大图</button>
+                  <div class="opt-name">${esc(o.label)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      root.querySelectorAll(".opt-card").forEach(el => {
+        el.onclick = () => {
+          const aid = el.dataset.aid;
+          const oid = el.dataset.oid;
+          ancientSel[aid] = oid;
+          updateStatus();
+          renderAncients();
+        };
+      });
+    }
+
+    async function init() {
+      const res = await fetch("/api/catalog");
+      catalog = await res.json();
+      bossChecked = new Set(catalog.bosses.items.filter(b => b.default_selected).map(b => b.boss_id));
+      for (const a of catalog.ancients.items) {
+        ancientSel[a.ancient_id] = a.default_option_id;
+      }
+      updateStatus();
+      renderBosses();
+      renderAncients();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const t = btn.dataset.tab;
+        document.getElementById("tabBoss").style.display = t === "boss" ? "block" : "none";
+        document.getElementById("tabAncients").style.display = t === "ancients" ? "block" : "none";
+      };
+    });
+
+    document.getElementById("btnBuildBoss").onclick = async () => {
+      const res = await fetch("/api/build_boss", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          boss_ids: Array.from(bossChecked),
+          install_to_mods: document.getElementById("chkBossInstall").checked,
+          remove_old_local: document.getElementById("chkBossCleanOld").checked
+        })
+      });
+      const d = await res.json();
+      showRes("Boss 合集处理完成", `<div class="result-box">${esc(JSON.stringify(d, null, 2))}</div>`);
+    };
+
+    document.getElementById("btnBuildAncients").onclick = async () => {
+      const res = await fetch("/api/build_ancients", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          selections: ancientSel,
+          install_to_mods: document.getElementById("chkAncInstall").checked
+        })
+      });
+      const d = await res.json();
+      showRes("先古之民合集处理完成", `<div class="result-box">${esc(JSON.stringify(d, null, 2))}</div>`);
+    };
+
+    document.getElementById("btnBuildAll").onclick = async () => {
+      const res = await fetch("/api/build_all", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          boss_ids: Array.from(bossChecked),
+          ancient_selections: ancientSel,
+          install_to_mods: true,
+          remove_old_local: document.getElementById("chkBossCleanOld").checked
+        })
+      });
+      const d = await res.json();
+      showRes(
+        "全部打包并安装完成",
+        `<p>现在可以在 Steam 创意工坊退订 <b>BossSkin (3795439955)</b>、<b>先古全娘化 (3788855255)</b>、<b>The Sinicization of the Ancient People-AzusaX (3747627739)</b>，然后关闭或退订 <b>SkinChanger</b> 啦！</p>
+         <div class="result-box">${esc(JSON.stringify(d, null, 2))}</div>`
+      );
+    };
+
+    init();
+  </script>
+</body>
+</html>

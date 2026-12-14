@@ -1,0 +1,1 @@
+"""Lexora local application."""
